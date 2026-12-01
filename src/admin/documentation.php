@@ -20,8 +20,9 @@
     <dt><?php esc_html_e('Decimal separator', 'recras');?></dt>
     <dd>Used in prices such as € 100,00. Set to , (comma) by default.</dd>
     <dt><?php esc_html_e('Use calendar widget for contact forms', 'recras');?></dt>
-    <dd>By default, date pickers in contact forms use whatever the browser has available. If you want to be able to style the date picker, we recommend to enable the date picker we have included with the plugin.<br>
-        <strong>Note:</strong> this setting only applies to standalone contact forms, which are deprecated. This does not apply to contact forms used in book processes.
+    <dd>By default, date pickers in contact forms use the browser's default date picker. If you want to be able to style the date picker, we have included a custom date picker in the plugin.<br>
+        <strong>Note 1: </strong> we don't recommend using this function anymore. When we added a custom date picker in 2016, only Chrome had a native date picker; other browsers did not. Date pickers now work fine in all browsers, and the custom date picker doesn't look well on mobile.<br>
+        <strong>Note 2:</strong> this setting only applies to standalone contact forms, which are deprecated. This does not apply to contact forms used in book processes.
     </dd>
 </dl>
 
