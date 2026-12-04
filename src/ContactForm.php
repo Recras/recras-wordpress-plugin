@@ -139,6 +139,10 @@ class ContactForm
             'submitText' => $submitText,
         ];
 
+        Plugin::enqueueScripts(Plugin::FRONTEND_SCRIPT_HANDLE, 'pikaday');
+        Plugin::enqueueStyles('pikaday');
+        Plugin::enqueueTheme();
+
         return self::generateForm($attributes['id'], $formFields, $form->nonce ?? null, $options);
     }
 

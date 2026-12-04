@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+* Scripts/Styles are now only loaded on pages they are used on
+
 ## 6.6.4 (2026-11-20)
 * Updated "Tested up to" version to 7.2
 * Plugin now requires WP 7.0 or higher

@@ -102,6 +102,9 @@ class OnlineBooking
 
     private static function generateBookingForm(string $instance, ?int $arrangementID = null, array $libraryOptions = []): string
     {
+        Plugin::enqueueScripts(Plugin::LIBRARY_SCRIPT_HANDLE);
+        Plugin::enqueueTheme();
+
         $generatedDivID = uniqid('B');
         $extraOptions = [];
 

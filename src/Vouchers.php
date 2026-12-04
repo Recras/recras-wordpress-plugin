@@ -99,6 +99,9 @@ class Vouchers
             $extraOptions[] = 'analytics: true';
         }
 
+        Plugin::enqueueScripts(Plugin::LIBRARY_SCRIPT_HANDLE);
+        Plugin::enqueueTheme();
+
         $generatedDivID = uniqid('V');
 
         $html = "

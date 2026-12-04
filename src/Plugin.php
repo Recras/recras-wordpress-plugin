@@ -4,7 +4,9 @@ namespace Recras;
 class Plugin
 {
     private const LIBRARY_VERSION = '2.0.6';
-    public const TEXT_DOMAIN = 'recras';
+    public const FRONTEND_SCRIPT_HANDLE = 'recras-frontend';
+    public const LIBRARY_SCRIPT_HANDLE = 'recras-jslibrary';
+    public const THEME_HANDLE = 'recras_theme';
 
     public string $baseUrl;
     public Transient $transients;
@@ -16,7 +18,7 @@ class Plugin
     {
         $this->setBaseUrl();
 
-        // Needs to run before: Gutenberg::addBlocks, self::loadAdminScripts, self::loadScripts
+        // Needs to run before: Gutenberg::addBlocks, self::loadAdminScripts, self::registerScripts
         $this->checkOldSettings();
 
         // Init Localisation
@@ -43,7 +45,8 @@ class Plugin
 
         // Load scripts
         add_action('admin_enqueue_scripts', [$this, 'loadAdminScripts']);
-        add_action('wp_enqueue_scripts', [$this, 'loadScripts']);
+        // Block themes render blocks before `wp_enqueue_scripts` fires, so our scripts need to be registered before that
+        add_action('init', [$this, 'registerScripts']);
         // Editing a page with Elementor makes WP think it's not in admin mode
         add_action('elementor/editor/before_enqueue_scripts', [$this, 'loadAdminScripts']);
 
@@ -253,9 +256,9 @@ class Plugin
     }
 
     /**
-     * Load the general script and localisation
+     * Register front-end scripts and styles. They are only enqueued by the shortcodes/blocks that need them.
      */
-    public function loadScripts(): void
+    public function registerScripts(): void
     {
         $localisation = [
             'checkboxRequired' => __('At least one choice is required', 'recras'),
@@ -266,8 +269,8 @@ class Plugin
 
         // Add Pikaday scripts and Pikaday localisation if the site has "Use calendar widget" enabled
         if (get_option('recras_datetimepicker')) {
-            wp_enqueue_script('pikaday', 'https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.2/pikaday.min.js', [], '1.8.2', true);
-            wp_enqueue_style('pikaday', 'https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.2/css/pikaday.min.css', [], '1.8.2');
+            wp_register_script('pikaday', 'https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.2/pikaday.min.js', [], '1.8.2', true);
+            wp_register_style('pikaday', 'https://cdnjs.cloudflare.com/ajax/libs/pikaday/1.8.2/css/pikaday.min.css', [], '1.8.2');
 
             $localisation['pikaday'] = [
                 'previousMonth' => __('Previous month', 'recras'),
@@ -310,42 +313,70 @@ class Plugin
         // Fix BP date picker for sites that set HTML { font-size: 10px }
         if (get_option('recras_fix_react_datepicker')) {
             // This version number is the react-datepicker version
-            wp_enqueue_style('fixreactdatepicker', $this->baseUrl . '/css/fixreactdatepicker.css', [], '8.9.0');
+            wp_register_style('fixreactdatepicker', $this->baseUrl . '/css/fixreactdatepicker.css', [], '8.9.0');
         }
 
         if (Settings::allowOnlinePackageBooking() || Settings::allowOldVoucherSales()) {
-            wp_enqueue_script('recrasjslibrary', $this->baseUrl . '/js/onlinebooking.min.js', [], $this::LIBRARY_VERSION, ['strategy' => 'defer']);
+            wp_register_script(self::LIBRARY_SCRIPT_HANDLE, $this->baseUrl . '/js/onlinebooking.min.js', [], self::LIBRARY_VERSION, ['strategy' => 'defer']);
         }
 
         // Book process
         // We should load the `_base` stylesheet before the `_styling` stylesheet, so the styling gets priority over the base
         $instance = Settings::getInstance();
-        wp_enqueue_style(
+        wp_register_style(
             'recras_bookprocesses_base',
             'https://' . $instance . '/bookprocess/bookprocess_base.css'
         );
-        Bookprocess::enqueueScripts($instance);
+        Bookprocess::registerScripts($instance);
 
         // Integration theme
         $theme = get_option('recras_theme');
         if ($theme) {
             $allowedThemes = Settings::getThemes();
             if ($theme !== 'none' && array_key_exists($theme, $allowedThemes)) {
-                wp_enqueue_style(
+                wp_register_style(
                     'recras_bookprocesses_styling',
-                    'https://' . $instance . '/bookprocess/bookprocess_styling.css'
+                    'https://' . $instance . '/bookprocess/bookprocess_styling.css',
+                    ['recras_bookprocesses_base']
                 );
 
-                wp_enqueue_style('recras_theme_base', $this->baseUrl . '/css/themes/base.css', [], '6.1.1');
-                wp_enqueue_style('recras_theme_' . $theme, $this->baseUrl . '/css/themes/' . $theme . '.css', [], $allowedThemes[$theme]['version']);
+                wp_register_style('recras_theme_base', $this->baseUrl . '/css/themes/base.css', [], '6.1.1');
+                wp_register_style(self::THEME_HANDLE, $this->baseUrl . '/css/themes/' . $theme . '.css', ['recras_theme_base'], $allowedThemes[$theme]['version']);
             }
         }
 
         // Generic functionality & localisation script
-        $scriptName = 'recras-frontend';
-        wp_register_script($scriptName, $this->baseUrl . '/js/recras.js', ['jquery'], '6.5.0', true);
-        wp_localize_script($scriptName, 'recras_l10n', $localisation);
-        wp_enqueue_script($scriptName);
+        $deps = ['jquery'];
+        if (get_option('recras_datetimepicker')) {
+            $deps[] = 'pikaday';
+        }
+        wp_register_script(self::FRONTEND_SCRIPT_HANDLE, $this->baseUrl . '/js/recras.js', $deps, '6.5.0', true);
+        wp_localize_script(self::FRONTEND_SCRIPT_HANDLE, 'recras_l10n', $localisation);
+    }
+
+    public static function enqueueTheme(): void
+    {
+        self::enqueueStyles(self::THEME_HANDLE);
+    }
+
+    public static function enqueueStyles(string ...$handles): void
+    {
+        foreach ($handles as $handle) {
+            // Only enqueue actually registered styles
+            if (wp_style_is($handle, 'registered')) {
+                wp_enqueue_style($handle);
+            }
+        }
+    }
+
+    public static function enqueueScripts(string ...$handles): void
+    {
+        foreach ($handles as $handle) {
+            // Only enqueue actually registered scripts
+            if (wp_script_is($handle, 'registered')) {
+                wp_enqueue_script($handle);
+            }
+        }
     }
 
 

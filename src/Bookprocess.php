@@ -14,19 +14,31 @@ class Bookprocess
         return Transient::delete($instance . '_bookprocesses_v2');
     }
 
-    public static function enqueueScripts(string $instance): void
+    public static function registerScripts(string $instance): void
     {
-        wp_enqueue_script_module(
-            'recrasbookprocesses',
+        wp_register_script_module(
+            'recras_bookprocesses',
             'https://' . $instance . '/bookprocess/dist/index.js',
             [],
             date('Ymd') // Hint at caching for 1 day
         );
 
-        wp_enqueue_style(
-            'recrasreactdatepicker',
+        wp_register_style(
+            'recras_reactdatepicker',
             'https://' . $instance . '/bookprocess/node_modules/react-datepicker/dist/react-datepicker.css'
         );
+    }
+
+    public static function enqueueScripts(): void
+    {
+        wp_enqueue_script_module('recras_bookprocesses');
+        Plugin::enqueueStyles(
+            'recras_reactdatepicker',
+            'recras_bookprocesses_base',
+            'recras_bookprocesses_styling',
+            'fixreactdatepicker'
+        );
+        Plugin::enqueueTheme();
     }
 
     /**
@@ -112,6 +124,7 @@ class Bookprocess
                 $extraCSS = '<style>.bookprocess[data-id="' . $attributes['id'] . '"] .has-initial-value { display: none; }</style>';
             }
         }
+        self::enqueueScripts();
         return '
             <section
                 class="bookprocess" 
