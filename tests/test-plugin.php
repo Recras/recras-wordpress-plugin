@@ -21,13 +21,13 @@ class PluginTest extends WordPressUnitTestCase
     {
         $plugin = new Settings();
         $result = $plugin->sanitizeDomain('demo.recras.nl');
-        $this->assertEquals('demo', $result, 'Valid domain should be valid');
+        $this->assertEquals('demo.recras.nl', $result, 'Valid domain should be valid');
     }
 
     function testValidSubdomainCom(): void
     {
         $plugin = new Settings();
         $result = $plugin->sanitizeDomain('demo.recras.com');
-        $this->assertEquals('demo', $result, 'Valid domain should be valid');
+        $this->assertEquals('demo.recras.com', $result, 'Valid domain should be valid');
     }
 }

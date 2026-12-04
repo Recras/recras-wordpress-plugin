@@ -44,4 +44,19 @@ class VoucherInfoTest extends WordPressUnitTestCase
         $content = $this->createPostAndGetContent('[recras-voucher-info id=1 show=validity]');
         $this->assertEquals('365' . "\n", $content, 'Should show validity');
     }
+
+    function testNonExistingTemplate(): void
+    {
+        $content = $this->createPostAndGetContent('[recras-voucher-info id=9999]');
+        $this->assertEquals('Error: template does not exist' . "\n", $content, 'Non-existing template should fail');
+    }
+
+    function testTemplateWithoutContactFormIsIgnored(): void
+    {
+        $templates = (new Vouchers())->getTemplates('demo.recras.nl');
+        $this->assertEquals([1], array_keys($templates), 'Templates without a contact form should be skipped');
+
+        $content = $this->createPostAndGetContent('[recras-voucher-info id=2]');
+        $this->assertEquals('Error: template does not exist' . "\n", $content, 'Template without a contact form cannot be shown');
+    }
 }

@@ -73,4 +73,10 @@ class ContactFormTest extends WordPressUnitTestCase
         $forms = $plugin->getForms('demo.recras.nl');
         $this->assertGreaterThan(0, count($forms), 'getForms should return a non-empty array');
     }
+
+    function testNonExistingContactForm(): void
+    {
+        $content = $this->createPostAndGetContent('[recras-contact id=1337]');
+        $this->assertEquals('Error: Not found' . "\n", $content, 'API error for a non-existing contact form should be shown');
+    }
 }

@@ -81,4 +81,10 @@ class ProductsTest extends WordPressUnitTestCase
         $content = $this->createPostAndGetContent('[recras-product id=42 show=minimum_amount]');
         $this->assertEquals('<span class="recras-amount">1</span>' . "\n", $content, 'Should show minimum amount');
     }
+
+    function testNonExistingProduct(): void
+    {
+        $content = $this->createPostAndGetContent('[recras-product id=9999]');
+        $this->assertEquals('Error: product does not exist' . "\n", $content, 'Non-existing product should fail');
+    }
 }

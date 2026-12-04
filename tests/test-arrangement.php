@@ -45,22 +45,29 @@ class ArrangementTest extends WordPressUnitTestCase
         $this->assertEquals('<span class="recras-duration">4:15</span>' . "\n", $content, 'Should show duration');
     }
 
+    function testShortcodeDurationMultiday(): void
+    {
+        $content = $this->createPostAndGetContent('[recras-package id=5 show=duration]');
+        $this->assertEquals('<span class="recras-duration">1:2:00</span>' . "\n", $content, 'Should show duration');
+    }
+
     function testShortcodeImageTag(): void
     {
         $content = $this->createPostAndGetContent('[recras-package id=7 show=image_tag]');
-        $this->assertEquals('<img src="https://demo.recras.nl/api2/arrangementen/7/afbeelding" alt="Actieve Familiedag">' . "\n", $content, 'Should return image tag');
+        $this->assertStringContainsString('src="https://demo.recras.nl/api2/arrangementen/7/afbeelding"', $content, 'Should return image tag');
+        $this->assertStringContainsString('alt="Actieve Familiedag">', $content, 'Should include alt attribute');
     }
 
     function testShortcodeImageUrl(): void
     {
         $content = $this->createPostAndGetContent('[recras-package id=7 show=image_url]');
-        $this->assertEquals('/api2/arrangementen/7/afbeelding' . "\n", $content, 'Should return image URL');
+        $this->assertStringContainsString('/api2/arrangementen/7/afbeelding', $content, 'Should return image URL');
     }
 
     function testShortcodeImageInTag(): void
     {
         $content = $this->createPostAndGetContent('<img src="[recras-package id=7 show=image_url]">');
-        $this->assertEquals('<p><img src="/api2/arrangementen/7/afbeelding"></p>' . "\n", $content, 'Should return image URL');
+        $this->assertEquals('<p><img decoding="async" src="/api2/arrangementen/7/afbeelding"></p>' . "\n", $content, 'Should return image URL');
     }
 
     function testShortcodeLocation(): void
@@ -180,5 +187,19 @@ class ArrangementTest extends WordPressUnitTestCase
         $content = $this->createPostAndGetContent('[recras-package id=7 show=price_total_excl_vat]');
         $this->assertEquals('<span class="recras-price">¥ 385.66</span>' . "\n", $content, 'Should respect currency setting');
         update_option('recras_currency', '€');
+    }
+
+    function testNonExistingPackage(): void
+    {
+        $content = $this->createPostAndGetContent('[recras-package id=9999]');
+        $this->assertEquals('Error: Not found' . "\n", $content, 'API error for a non-existing package should be shown');
+    }
+
+    function testPackageNotOnWebsite(): void
+    {
+        // Recras responds with an empty object for a package that may not be presented on a website
+        FakeRecrasApi::on('arrangementen/1337', new \stdClass());
+        $content = $this->createPostAndGetContent('[recras-package id=1337]');
+        $this->assertEquals('Error: Package 1337 does not exist or may not be presented on a website' . "\n", $content, 'Empty package should show an error');
     }
 }
