@@ -2,7 +2,7 @@
 Contributors: zanderz
 Tags: recras, recreation, reservation, booking, voucher
 Tested up to: 7.2
-Stable tag: 6.6.4
+Stable tag: 6.7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,10 @@ No. "Must use" plugins don't appear in the update notifications nor show their u
 3. The Recras blocks in Gutenberg
 
 == Changelog ==
+
+= 6.7.0 =
+* Scripts/Styles are now only loaded on pages they are used on
+* Fix minor XSS bug
 
 = 6.6.4 =
 * Updated "Tested up to" version to 7.2

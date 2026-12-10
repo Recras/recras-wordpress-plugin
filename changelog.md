@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 6.7.0 (2026-12-10)
 * Scripts/Styles are now only loaded on pages they are used on
-* Fix XSS bug
+* Fix minor XSS bug
 
 ## 6.6.4 (2026-11-20)
 * Updated "Tested up to" version to 7.2
